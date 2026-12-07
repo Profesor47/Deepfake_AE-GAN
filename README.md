@@ -1,69 +1,90 @@
-# Autoencoder (AE) + GAN on CelebA 🎭
+<h1 align="center">Autoencoder and DCGAN on CelebA</h1>
 
-**Deep Learning | M.Tech Mini-Project | Context: Deepfake Case Study**
+<p align="center">
+  <b>How deepfake building blocks work: face reconstruction, latent spaces and adversarial face synthesis</b>
+</p>
 
-This repository contains the implementation of a Deep Learning mini-project developed for an M.Tech curriculum. The project focuses on a **Deepfake Case Study** by training and evaluating an **Autoencoder (AE)** followed by a **Generative Adversarial Network (GAN)** using the CelebA dataset.
+<p align="center">
+  <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white">
+  <img alt="Dataset" src="https://img.shields.io/badge/data-CelebA%2064%C3%9764-4b5563">
+  <img alt="SSIM" src="https://img.shields.io/badge/AE%20SSIM-0.842-1baf7a">
+  <img alt="MSE" src="https://img.shields.io/badge/AE%20MSE-0.0027-2a78d6">
+  <img alt="Kaggle" src="https://img.shields.io/badge/run%20on-Kaggle%20GPU-20BEFF?logo=kaggle&logoColor=white">
+</p>
 
-## 📖 Overview
-The primary objective of this project is to explore deep generative models and their implications in deepfake technology. By building an Autoencoder and a GAN from scratch using PyTorch, the project investigates facial image reconstruction, dimensionality reduction, and synthetic face generation. 
-
-### Key Features:
-- **Autoencoder (AE)**: Learns compressed latent representations of faces and reconstructs them.
-- **Generative Adversarial Network (GAN)**: Generates highly realistic artificial face images.
-- **Latent Space Analysis**: Uses **PCA** and **t-SNE** to visualize the learned embeddings.
-- **Quality Metrics**: Computes **MSE (Mean Squared Error)** and **SSIM (Structural Similarity Index)** to objectively evaluate reconstruction quality.
-
-## 🧰 Tech Stack & Libraries
-- **Language**: Python 3.12
-- **Framework**: PyTorch (`torch`, `torch.nn`, `torchvision`)
-- **Data Engineering & Metrics**: NumPy, Scikit-Learn (`PCA`, `t-SNE`, `mean_squared_error`), Scikit-Image (`ssim`)
-- **Environment**: Optimized for Kaggle Notebooks / Jupyter Lab with CUDA (GPU) support.
-
-## 📊 Dataset
-- **CelebFaces Attributes (CelebA) Dataset**: A large-scale face attributes dataset with over 200,000 celebrity images.
-- **Kaggle Path**: `/kaggle/input/datasets/jessicali9530/celeba-dataset`
-- **Preprocessing**: Images are resized to `64x64`, center-cropped, and normalized to the `[-1, 1]` range.
-
-## ⚙️ Hyperparameters
-| Parameter | Value |
-| :--- | :--- |
-| **Image Size** | 64x64 (3 Channels) |
-| **Latent Dimension (AE)** | 128 |
-| **Noise Dimension (GAN - NZ)** | 100 |
-| **Batch Size** | 128 |
-| **AE Epochs**| 20 |
-| **GAN Epochs** | 30 |
-| **Learning Rate (AE)** | 1e-3 |
-| **Learning Rate (GAN - G & D)** | 2e-4 |
-| **Optimizer** | Adam (Beta1: 0.5, Beta2: 0.999) |
-
-## 🚀 How to Run
-
-1. **Kaggle Environment (Recommended):**
-   - Import the `deepreview3-1 (1).ipynb` notebook into Kaggle.
-   - Attach the **CelebA** dataset (`jessicali9530/celeba-dataset`) to the notebook.
-   - Ensure the **GPU (CUDA)** accelerator is turned on.
-   - Run the cells sequentially.
-
-2. **Local Environment:**
-   ```bash
-   # Clone the repository
-   git clone <your-repo-url>
-   cd <your-repo-folder>
-   
-   # Install dependencies
-   pip install torch torchvision scikit-learn scikit-image matplotlib numpy
-   
-   # Launch Jupyter
-   jupyter notebook "deepreview3-1 (1).ipynb"
-   ```
-   *Note: Make sure to update the `DATA_DIR` path in the hyperparameter configuration cell (Cell 2) to point to your local CelebA dataset directory.*
-
-## 📈 Evaluation & Results
-The notebook natively outputs graphical comparisons of:
-1. Real vs. Reconstructed Images (Autoencoder).
-2. Progression of GAN-generated faces across epochs.
-3. PCA and t-SNE scatter plots illustrating the structure of the 128-dimensional latent space.
+<p align="center">
+  <img src="assets/ae_reconstruction.png" width="100%" alt="Autoencoder reconstructions: real faces on top, reconstructions below">
+</p>
 
 ---
-*Disclaimer: This project is strictly for educational and research purposes as part of an M.Tech curriculum on Deep Learning and AI ethics concerning deepfakes.*
+
+This mini-project for the Deep Learning course (24AI636) of the M.Tech in Artificial Intelligence studies the two generative models that underlie most face-swap pipelines. A residual convolutional autoencoder learns to compress a face into a 256-dimensional code and to rebuild it, and a DCGAN with self-attention learns to generate new faces from noise. Both models are trained from scratch in PyTorch on 60,000 CelebA images at 64 × 64 pixels, and their latent spaces are examined with PCA, t-SNE and interpolation.
+
+All code is in [`ae_dcgan_celeba.ipynb`](ae_dcgan_celeba.ipynb), organised in eleven numbered sections.
+
+## Results
+
+| Model | Metric | Value |
+|---|---|---|
+| Autoencoder (28.6 M parameters) | reconstruction MSE ↓ | 0.00273 ± 0.00145 |
+| | SSIM ↑ | 0.842 ± 0.050 |
+| | best training loss | 0.0322 |
+| DCGAN (G 3.8 M, D 2.8 M parameters) | final generator loss | 1.266 |
+| | final discriminator loss | 0.915 |
+| | sample diversity (pixel std) | 0.528 |
+
+<table>
+<tr>
+<td width="50%"><img src="assets/gan_samples_epoch40.png" alt="GAN samples after 40 epochs"><br><sub>Faces generated by the DCGAN after 40 epochs.</sub></td>
+<td width="50%"><img src="assets/gan_training_dynamics.png" alt="GAN training dynamics"><br><sub>Generator and discriminator losses, D(x) and D(G(z)) over training. The discriminator does not collapse, and D(G(z)) rises steadily.</sub></td>
+</tr>
+</table>
+
+## Latent space
+
+<p align="center"><img src="assets/latent_interpolation.png" width="100%" alt="Latent interpolation between two faces"></p>
+<p align="center"><sub>Linear interpolation between the codes of two faces gives a smooth sequence of plausible faces, which shows that the latent space is continuous.</sub></p>
+
+<p align="center"><img src="assets/latent_pca.png" width="90%" alt="PCA of the latent space"></p>
+<p align="center"><sub>PCA of 3,000 latent codes. Fifty components explain about 74 % of the variance, so the code is spread over many dimensions.</sub></p>
+
+## Architecture
+
+**Autoencoder.** The encoder and decoder are symmetric. Residual blocks are placed inside both halves to help gradient flow, spectral normalisation is applied to the encoder convolutions, and dropout regularises the encoder. The loss is a weighted sum of 0.7 · MSE and 0.3 · L1, which gives sharper edges than MSE alone.
+
+**DCGAN.** The generator maps a 128-dimensional noise vector to a 64 × 64 image through transposed convolutions; a self-attention layer at 16 × 16 resolution lets it model global face structure. The discriminator uses spectral normalisation and dropout (0.3). Training uses the non-saturating generator loss and two-sided label smoothing (real 0.9, fake 0.1).
+
+## Configuration
+
+| Parameter | Value |
+|---|---|
+| Image size | 64 × 64 × 3, normalised to [-1, 1] |
+| Training images | 60,000 (subset of CelebA) |
+| AE latent dimension | 256 |
+| GAN noise dimension | 128 |
+| Batch size | 128 |
+| Epochs | AE 25, GAN 40 |
+| Learning rates | AE 1e-3, G 2e-4, D 1e-4 |
+| Optimiser | Adam (β1 = 0.5, β2 = 0.999) |
+| Stability | spectral norm, label smoothing, cosine annealing, gradient clipping (AE, 5.0) |
+
+## How to run
+
+**Kaggle (recommended).** Import the notebook, attach the dataset `jessicali9530/celeba-dataset`, enable a GPU and run all cells.
+
+**Locally.**
+
+```bash
+pip install torch torchvision scikit-learn scikit-image matplotlib numpy
+jupyter notebook ae_dcgan_celeba.ipynb
+```
+
+Set `DATA_DIR` in the `Config` class (Section 1) to the local CelebA folder. The notebook keeps its outputs, so it is about 26 MB; GitHub may not preview it, but it opens normally in Jupyter or Kaggle.
+
+## Related projects
+
+- [Deepfake_detection-RNN-LSTM-GRU](https://github.com/Profesor47/Deepfake_detection-RNN-LSTM-GRU): the detection side of the same case study, which classifies FaceForensics++ videos with recurrent networks.
+
+---
+
+<p align="center"><sub>P M Arjun Krishna · M.Tech Artificial Intelligence · Amrita Vishwa Vidyapeetham</sub></p>
